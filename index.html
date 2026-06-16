@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LTO: Lead Time Optimization — CEO Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/reveal.min.css">
+  <style>
+    :root {
+      --navy:   #091521;
+      --indigo: #7785DB;
+      --white:  #FFFFFF;
+      --dim:    #8892C8;
+      --light:  #AAAACC;
+      --card:   #0D1B2A;
+      --border: #1E3A5A;
+    }
+
+    html, body { margin: 0; padding: 0; background: var(--navy); }
+    .reveal { font-family: 'Inter', sans-serif; color: var(--white); }
+    .reveal .slides { text-align: left; }
+    .reveal .slides section { background: var(--navy); }
+    .reveal h1, .reveal h2, .reveal h3, .reveal p,
+    .reveal ul, .reveal li { margin: 0; padding: 0; text-transform: none; }
+    .reveal ul { list-style: none; }
+
+    /* ── Slide inner ── */
+    .slide-inner {
+      position: absolute;
+      inset: 0;
+      padding: 38px 50px 36px 50px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Logo (actual image) ── */
+    .logo {
+      position: absolute;
+      top: 27px; left: 38px;
+      width: 30px; height: 35px;
+      z-index: 10;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* ── Bottom-right background image ── */
+    .bg-img {
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 75%; height: 38%;
+      object-fit: cover;
+      object-position: right bottom;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Content sits above bg ── */
+    .slide-inner > * { position: relative; z-index: 1; }
+
+    /* ── Utility colours ── */
+    .c-indigo { color: var(--indigo); }
+    .c-dim    { color: var(--dim); }
+    .c-light  { color: var(--light); }
+
+    /* ── Vertical accent bar ── */
+    .accent-bar {
+      display: inline-block;
+      width: 5px;
+      border-radius: 3px;
+      background: var(--indigo);
+      flex-shrink: 0;
+    }
+
+    /* ── Section-break slides ── */
+    .section-eyebrow {
+      font-size: 14px; font-weight: 600;
+      color: var(--indigo);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 60px; font-weight: 700;
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+    .section-subtitle {
+      font-size: 16px; font-weight: 300;
+      color: var(--dim);
+      margin-bottom: 26px;
+    }
+
+    /* ── Cover ── */
+    .cover-eyebrow {
+      font-size: 13px; font-weight: 400;
+      color: var(--light);
+      margin-bottom: 18px;
+    }
+    .cover-title {
+      font-size: 44px; font-weight: 700;
+      color: var(--white);
+      line-height: 1.1;
+      margin-bottom: 36px;
+    }
+    .agenda-label {
+      font-size: 16px; font-weight: 600;
+      color: var(--indigo);
+      margin-bottom: 12px;
+    }
+    .agenda-item {
+      font-size: 14px; color: var(--white);
+      line-height: 1.9;
+    }
+    .agenda-item .num { color: var(--indigo); font-weight: 600; margin-right: 10px; }
+
+    /* ── Slide heading ── */
+    .slide-heading {
+      font-size: 26px; font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 6px;
+    }
+    .slide-subheading {
+      font-size: 13px; font-weight: 400;
+      color: var(--dim);
+      margin-bottom: 20px;
+    }
+
+    /* ── Quote block ── */
+    .quote-block {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 18px;
+      align-items: flex-start;
+    }
+    .quote-text {
+      font-size: 17px; font-style: italic;
+      color: var(--white);
+      line-height: 1.55;
+    }
+    .quote-attr {
+      font-size: 12px; font-weight: 700;
+      color: var(--indigo);
+      margin-top: 7px;
+    }
+
+    /* ── Stat boxes ── */
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 16px;
+    }
+    .stat-box {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 12px 14px 14px;
+    }
+    .stat-num {
+      font-size: 22px; font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 5px;
+    }
+    .stat-label {
+      font-size: 11px; color: var(--light);
+      line-height: 1.5;
+    }
+
+    /* ── Product question slide ── */
+    .question-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .question-text {
+      font-size: 26px; font-weight: 600;
+      color: var(--white);
+      line-height: 1.45;
+      margin-bottom: 28px;
+    }
+    .question-text em { font-style: normal; color: var(--indigo); }
+    .question-divider {
+      height: 1px;
+      background: var(--card);
+      margin-bottom: 18px;
+    }
+    .question-sub {
+      font-size: 14px; color: var(--dim);
+      line-height: 1.6;
+    }
+
+    /* ── Pilot section ── */
+    .pilot-two-col {
+      display: flex;
+      gap: 20px;
+      flex: 1;
+    }
+    .pilot-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .pilot-right {
+      width: 44%;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .pilot-right img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .info-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .info-row {
+      font-size: 13px; line-height: 1.6;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(30,58,90,0.5);
+      color: var(--white);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--indigo); font-weight: 700; }
+
+    /* ── Demo slide ── */
+    .demo-frame-wrap {
+      flex: 1;
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      min-height: 0;
+    }
+    .demo-frame-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+    .demo-open-btn {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--indigo); color: white; border: none;
+      border-radius: 6px; padding: 14px 28px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      font-family: inherit; text-decoration: none;
+      display: flex; align-items: center; gap: 10px; z-index: 5;
+    }
+    .demo-open-btn:hover { background: #8e9de4; }
+    .demo-url-label { font-size: 13px; color: var(--dim); margin-bottom: 8px; }
+    .demo-url-label span { color: var(--white); font-weight: 600; }
+
+    /* ── Missing piece / The Turn ── */
+    .turn-quote-wrap {
+      display: flex; gap: 14px;
+      margin-bottom: 24px; align-items: flex-start;
+    }
+    .turn-quote-text {
+      font-size: 28px; font-weight: 700; font-style: italic;
+      color: var(--white); line-height: 1.25;
+    }
+    .turn-attr {
+      font-size: 13px; color: var(--indigo);
+      margin-top: 8px;
+    }
+    .turn-body {
+      font-size: 18px; color: var(--white);
+      line-height: 1.55;
+    }
+
+    /* ── From/To table ── */
+    .hero-line {
+      font-size: 16px; color: var(--white);
+      line-height: 1.55; margin-bottom: 16px;
+    }
+    .hero-line strong { color: var(--indigo); }
+    .ft-header {
+      display: flex; padding: 0 14px; margin-bottom: 4px;
+    }
+    .ft-header .col-from {
+      flex: 1; font-size: 12px; font-weight: 700;
+      color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .ft-header .col-mid { width: 36px; }
+    .ft-header .col-to {
+      flex: 1; font-size: 12px; font-weight: 700;
+      color: var(--indigo); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .ft-divider { height: 1px; background: var(--border); margin-bottom: 5px; }
+    .ft-row {
+      display: flex; align-items: center;
+      padding: 10px 14px; border-radius: 4px; margin-bottom: 3px;
+    }
+    .ft-row:nth-child(odd)  { background: var(--navy); }
+    .ft-row:nth-child(even) { background: var(--card); }
+    .ft-from { flex: 1; font-size: 13px; color: var(--dim); font-style: italic; }
+    .ft-arrow { width: 36px; text-align: center; color: var(--indigo); font-size: 14px; }
+    .ft-to { flex: 1; font-size: 13px; font-weight: 700; color: var(--white); }
+
+    /* ── Controls ── */
+    .reveal .controls { bottom: 20px; right: 20px; }
+    .reveal .controls .controls-arrow { color: var(--indigo); }
+    .notes-hint {
+      position: fixed; bottom: 12px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px; color: #1E3A5A;
+      pointer-events: none; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 1 — COVER
+    ══════════════════════════════════════════ -->
+    <section>
+      <img class="bg-img" src="assets/img_0.png" alt="">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div style="margin-top: 64px;">
+          <div class="cover-eyebrow">May 2026</div>
+          <div class="cover-title">Lead Time Optimization:<br>Research · Pilot · Vision</div>
+
+          <div class="agenda-label">Agenda</div>
+          <div class="agenda-item"><span class="num">1.</span>The Problem — what we found underneath</div>
+          <div class="agenda-item"><span class="num">2.</span>What We Built — a POC</div>
+          <div class="agenda-item"><span class="num">3.</span>The Vision — one direction we're exploring</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 2 — SECTION: THE PROBLEM
+    ══════════════════════════════════════════ -->
+    <section>
+      <img class="bg-img" src="assets/img_0.png" alt="">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div style="margin-top: 86px;">
+          <div class="section-eyebrow">Part 1</div>
+          <div class="section-title">The Problem</div>
+          <div class="section-subtitle">What the research revealed</div>
+
+          <div class="agenda-item" style="padding: 4px 0;"><span class="num">1.</span>Who is making decisions with lead time data</div>
+          <div class="agenda-item" style="padding: 4px 0;"><span class="num">2.</span>Where the process breaks — and why</div>
+          <div class="agenda-item" style="padding: 4px 0;"><span class="num">3.</span>The real cost: in money, in time, and in confidence</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 3 — IN THEIR OWN WORDS
+    ══════════════════════════════════════════ -->
+    <section>
+      <img class="bg-img" src="assets/img_0.png" alt="">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div style="margin-top: 52px;">
+          <div class="slide-heading">In their own words</div>
+          <div class="slide-subheading">Discovery interviews</div>
+
+          <div class="quote-block">
+            <div class="accent-bar" style="height: 80px;"></div>
+            <div>
+              <div class="quote-text">"I look at the last 6 months and take P80. I put that number in the ERP. I hope it's still accurate 6 months later. Lot of manual work"</div>
+              <div class="quote-attr">Bhavita · Logistics Planner · Adidas</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num">&gt;50%</div>
+            <div class="stat-label">containers arrive<br>&gt;1 month off plan</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">60%+</div>
+            <div class="stat-label">DC pieces arrive<br>2–3 weeks off</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">€340M</div>
+            <div class="stat-label">annual tender with<br>no dynamic data</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">2×/yr</div>
+            <div class="stat-label">lead times updated<br>(Feb &amp; Aug only)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 4 — THE PRODUCT QUESTION
+    ══════════════════════════════════════════ -->
+    <section>
+      <img class="bg-img" src="assets/img_0.png" alt="">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div style="margin-top: 52px;">
+          <div class="slide-heading">The product question</div>
+        </div>
+
+        <div class="question-wrap">
+          <div class="question-text">
+            How do we help teams make lead time decisions based on <em>current conditions</em>, <em>expected outcomes</em>, and <em>quantified risk</em>?
+          </div>
+          <div class="question-divider"></div>
+          <div class="question-sub">
+            Not static assumptions, not spreadsheet stitching — a clearer decision point
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 5 — SECTION: THE PILOT
+    ══════════════════════════════════════════ -->
+    <section>
+      <img class="bg-img" src="assets/img_0.png" alt="">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div style="margin-top: 34px;">
+          <div class="section-eyebrow">Part 2</div>
+          <div class="section-title" style="font-size:52px;">The Pilot</div>
+          <div class="section-subtitle">Co-build with Adidas</div>
+        </div>
+
+        <div class="pilot-two-col">
+          <div class="pilot-left">
+            <div class="info-box">
+              <div class="info-row">
+                <span class="info-label">What this is: </span>A V1, Adidas-specific pilot. Not an MVP, not a shipped product — a co-design in progress.
+              </div>
+              <div class="info-row">
+                <span class="info-label">What happens next: </span>We learn from it, we adapt it before it goes wider.
+              </div>
+            </div>
+          </div>
+          <div class="pilot-right">
+            <img src="assets/slide5_extra_web.png" alt="LTO Pilot UI">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 6 — LIVE DEMO: PILOT
+    ══════════════════════════════════════════ -->
+    <section data-background-color="#091521">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div class="slide-heading" style="margin-bottom: 4px;">Live demo — LTO Pilot</div>
+        <div class="demo-url-label">Link: <span>lto-movement-prototype.vercel.app/split</span></div>
+
+        <div class="demo-frame-wrap">
+          <iframe
+            id="pilot-iframe"
+            src="https://lto-movement-prototype.vercel.app/split"
+            allow="fullscreen"
+            loading="lazy"
+            title="LTO Pilot Demo"
+          ></iframe>
+          <a
+            id="pilot-fallback"
+            class="demo-open-btn"
+            href="https://lto-movement-prototype.vercel.app/split"
+            target="_blank"
+            style="display:none;"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open Pilot Demo
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 7 — SECTION: THE VISION
+    ══════════════════════════════════════════ -->
+    <section>
+      <img class="bg-img" src="assets/img_0.png" alt="">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div style="margin-top: 86px;">
+          <div class="section-eyebrow">Part 3</div>
+          <div class="section-title">The Vision</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 8 — THE MISSING PIECE
+    ══════════════════════════════════════════ -->
+    <section>
+      <img class="bg-img" src="assets/img_0.png" alt="">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div style="margin-top: 52px;">
+          <div class="slide-heading">The missing piece</div>
+        </div>
+
+        <div style="margin-top: 22px;">
+          <div class="turn-quote-wrap">
+            <div class="accent-bar" style="height: 80px;"></div>
+            <div>
+              <div class="turn-quote-text">"Corrective action only possible after damage is done."</div>
+              <div class="turn-attr">— Adidas</div>
+            </div>
+          </div>
+
+          <div class="turn-body">Even the best dashboard only works when someone opens it.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 9 — LIVE DEMO: VISION
+    ══════════════════════════════════════════ -->
+    <section data-background-color="#091521">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div class="slide-heading" style="margin-bottom: 4px;">Live demo — LTO Vision</div>
+        <div class="demo-url-label">Link: <span style="color: var(--dim);">—</span></div>
+
+        <div class="demo-frame-wrap" style="display:flex; align-items:center; justify-content:center;">
+          <a
+            class="demo-open-btn"
+            href="#"
+            target="_blank"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open Vision Demo
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 10 — WHERE THIS GOES
+    ══════════════════════════════════════════ -->
+    <section>
+      <img class="bg-img" src="assets/img_0.png" alt="">
+      <div class="slide-inner">
+        <div class="logo"><img src="assets/img_1.png" alt="p44"></div>
+
+        <div style="margin-top: 52px;">
+          <div class="slide-heading">Where this goes</div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <div class="hero-line">
+            The pilot shows we can make the user dramatically more effective. The agentic layer shows we can <strong>give them time back.</strong>
+          </div>
+
+          <div class="ft-header">
+            <div class="col-from">From</div>
+            <div class="col-mid"></div>
+            <div class="col-to">To</div>
+          </div>
+          <div class="ft-divider"></div>
+
+          <div class="ft-row">
+            <div class="ft-from">A tool you open</div>
+            <div class="ft-arrow">→</div>
+            <div class="ft-to">A system that works for you</div>
+          </div>
+          <div class="ft-row">
+            <div class="ft-from">50 decisions a day</div>
+            <div class="ft-arrow">→</div>
+            <div class="ft-to">1 approval that matters</div>
+          </div>
+          <div class="ft-row">
+            <div class="ft-from">Reactive replanning</div>
+            <div class="ft-arrow">→</div>
+            <div class="ft-to">Proactive mitigation</div>
+          </div>
+          <div class="ft-row">
+            <div class="ft-from">€340M tender with no data</div>
+            <div class="ft-arrow">→</div>
+            <div class="ft-to">Carrier allocation with full intelligence</div>
+          </div>
+          <div class="ft-row">
+            <div class="ft-from">Corrective action after damage</div>
+            <div class="ft-arrow">→</div>
+            <div class="ft-to">Approval before damage is done</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="notes-hint">← → to navigate · F for fullscreen</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/reveal.min.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    width: 1280,
+    height: 720,
+    margin: 0,
+    minScale: 0.2,
+    maxScale: 2.0,
+    controls: true,
+    controlsTutorial: false,
+    progress: false,
+    slideNumber: false,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'none',
+    center: false,
+  });
+
+  // Iframe fallback
+  (function() {
+    var iframe = document.getElementById('pilot-iframe');
+    var fallback = document.getElementById('pilot-fallback');
+    if (!iframe || !fallback) return;
+    iframe.addEventListener('error', function() {
+      iframe.style.display = 'none';
+      fallback.style.display = 'flex';
+    });
+    iframe.addEventListener('load', function() {
+      try {
+        var doc = iframe.contentDocument || iframe.contentWindow.document;
+        if (!doc || doc.body === null) {
+          iframe.style.display = 'none';
+          fallback.style.display = 'flex';
+        }
+      } catch(e) {}
+    });
+  })();
+</script>
+</body>
+</html>
